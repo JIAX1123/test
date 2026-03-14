@@ -1,0 +1,18 @@
+# Environments
+venv/
+env/
+.env
+.env.local
+.env.*.local
+.envrc
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Project specific
+data/
+assets/temp/
+
+dev-plan.md

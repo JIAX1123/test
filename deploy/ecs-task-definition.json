@@ -1,0 +1,63 @@
+{
+  "family": "job-applier-agent-api",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::<account-id>:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::<account-id>:role/job-applier-agent-task-role",
+  "containerDefinitions": [
+    {
+      "name": "job-applier-agent-api",
+      "image": "<account-id>.dkr.ecr.<region>.amazonaws.com/job-applier-agent-api:latest",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8000,
+          "hostPort": 8000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "APP_STORE_BACKEND",
+          "value": "dynamodb"
+        },
+        {
+          "name": "APP_DYNAMODB_PROFILES_TABLE",
+          "value": "job-applier-agent-profiles"
+        },
+        {
+          "name": "APP_DYNAMODB_RUNS_TABLE",
+          "value": "job-applier-agent-runs"
+        },
+        {
+          "name": "GROQ_MODEL",
+          "value": "llama-3.3-70b-versatile"
+        },
+        {
+          "name": "CORS_ORIGINS",
+          "value": "https://main.<your-amplify-domain>,https://<your-custom-frontend-domain>"
+        }
+      ],
+      "secrets": [
+        {
+          "name": "GROQ_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:<region>:<account-id>:secret:job-applier-agent/GROQ_API_KEY"
+        },
+        {
+          "name": "NOVA_ACT_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:<region>:<account-id>:secret:job-applier-agent/NOVA_ACT_API_KEY"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/job-applier-agent-api",
+          "awslogs-region": "<region>",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
